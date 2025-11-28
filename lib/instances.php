@@ -78,11 +78,14 @@ function instance_icon_url($entry): string {
 function scan_instances(): array {
     global $CFG;
 
-    $baseversion = get_version_from_file($CFG->maininstance . "/version.php");
+    $baseversion = get_version_from_file($CFG->maininstance . "/public/version.php");
 
     $instances = [];
     if ($handle = opendir('./m')) {
         while (false !== ($entry = readdir($handle))) {
+            if (str_starts_with($entry, '.')) {
+                continue;
+            }
             $info = entry_info($entry, $baseversion);
             if ($info) {
                 $instances[$entry] = $info;
@@ -95,6 +98,9 @@ function scan_instances(): array {
 }
 
 function instance_type($entry) {
+    if (strpos($entry, 'wp_') === 0 || strpos($entry, 'WPOS-') === 0 || strpos($entry, 'WP-') === 0) {
+        return 'wp';
+    }
     if (strpos($entry, 'int') === 0) {
         return 'int';
     }
@@ -129,9 +135,8 @@ function entry_info(string $entry, string $baseversion): ?stdClass {
         'name' => $entry,
         'mdl' => '',
         'type' => instance_type($entry),
-        'idelink' => 'vscode://file' . realpath($CFG->moodlesdir . '/' . $entry),
+        'idelink' => 'vscode://file' . realpath($CFG->moodlesdir . '/' . $entry . '/..') . '/' . $entry . '.code-workspace',
     ];
-
     if (is_an_mdl($entry)) {
         $info->mdl = clean_mdl_name($info->name);
     }
@@ -148,7 +153,11 @@ function entry_info(string $entry, string $baseversion): ?stdClass {
         }
     }
 
-    $versionpath = "{$CFG->moodlesdir}/{$entry}/version.php";
+    if (strpos($entry, 'MDL-') !== false || strpos($entry, 'main') !== false) {
+        $versionpath = "{$CFG->moodlesdir}/{$entry}/public/version.php";
+    } else {
+        $versionpath = "{$CFG->moodlesdir}/{$entry}/version.php";
+    }
     if (file_exists($versionpath)) {
         $info->version = get_version_from_file($versionpath);
         $info->rebase = ($info->version < $baseversion);

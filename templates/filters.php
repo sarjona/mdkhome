@@ -8,6 +8,10 @@
     <label class="form-check-label" for="MDL">MDL</label>
   </div>
   <div class="form-check ps-2">
+    <input class="form-check-input" type="radio" name="filter" id="wp" value="wp">
+    <label class="form-check-label" for="wp">Workplace</label>
+  </div>
+  <div class="form-check ps-2">
     <input class="form-check-input" type="radio" name="filter" id="int" value="int">
     <label class="form-check-label" for="int">Integration</label>
   </div>
